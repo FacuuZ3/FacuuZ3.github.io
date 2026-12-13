@@ -25,12 +25,12 @@ export function SmoothScroll() {
   return null;
 }
 
-/** Punto terracota que sigue al mouse. Solo con puntero fino. */
+/** Punto terracota que acompaña al mouse (el puntero normal sigue visible). Solo con puntero fino. */
 export function Cursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
+  const sx = useSpring(x, { stiffness: 300, damping: 30, mass: 0.5 });
+  const sy = useSpring(y, { stiffness: 300, damping: 30, mass: 0.5 });
   const scale = useMotionValue(1);
   const sScale = useSpring(scale, { stiffness: 400, damping: 30 });
   const enabled = useRef(false);
@@ -39,12 +39,11 @@ export function Cursor() {
     const fine = window.matchMedia("(pointer: fine)").matches;
     if (!fine) return;
     enabled.current = true;
-    document.documentElement.classList.add("has-cursor");
     const move = (e: PointerEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
       const el = e.target as HTMLElement | null;
-      scale.set(el?.closest("a, button, [data-cursor='grow']") ? 2.6 : 1);
+      scale.set(el?.closest("a, button, [data-cursor='grow']") ? 2 : 1);
     };
     const leave = () => {
       x.set(-100);
@@ -55,7 +54,6 @@ export function Cursor() {
     return () => {
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerleave", leave);
-      document.documentElement.classList.remove("has-cursor");
     };
   }, [x, y, scale]);
 
